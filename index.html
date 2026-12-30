@@ -1,8 +1,8 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Auto"><link rel="apple-touch-icon" href="icon.png"><title>Auto</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Auto"><link rel="apple-touch-icon" href="icon.png?v=2"><title>Auto</title>
 <style>
-:root{color-scheme:dark;--bg:#0e1822;--box:#192938;--line:#2e465c;--tx:#f2f6f8;--mut:#9db0c0;--ac:#ff9e3d;--ok:#5fd39a;--wn:#ffd25e;--no:#ff6b6b}
+:root{color-scheme:dark;--bg:#000;--box:#111418;--line:#2a3038;--tx:#fff;--mut:#a3adb8;--ac:#00ff66;--ok:#00ff66;--wn:#ffc414;--no:#ff1f3d;--blue:#4f8cff}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--tx);font:16px -apple-system,sans-serif;max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px)}
 h1{font:700 30px "Avenir Next Condensed",sans-serif;margin-bottom:14px}
@@ -14,14 +14,20 @@ small{color:var(--mut)}
 input,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;min-width:0}
 input,textarea{margin:5px 0}
 input[type=checkbox]{width:22px;height:22px}
-button{background:var(--ac);color:#1c0f00;border:0;font-weight:700}
+button{background:var(--ac);color:#002b11;border:0;font-weight:700}
 button.alt{background:none;color:var(--tx);border:1px solid var(--line);width:auto;padding:7px 12px;font-weight:400}
 .odo{display:flex;justify-content:center;gap:4px;margin:8px 0;font:700 40px "Avenir Next Condensed",sans-serif}
 .odo span{background:linear-gradient(#000,#26333f 50%,#000);border-radius:6px;padding:4px 9px}
-.odo span:last-child{background:var(--ac);color:#1c0f00}
+.odo span:last-child{background:var(--wn);color:#241900}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--box);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
 nav button{background:none;color:var(--mut);font-size:12px;padding:8px 0;font-weight:400}
 nav button[aria-current=page]{color:var(--ac);font-weight:700}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjIyIiBjeT0iMjIiIHI9IjEzIi8+PGNpcmNsZSBjeD0iMjIiIGN5PSIyMiIgcj0iNCIvPjxwYXRoIGQ9Ik05IDIyaDlNMjYgMjJoOU0yMiAyNnY5Ii8+PHBhdGggZD0iTTU4IDM0VjEwaDE2djI0TTU0IDM0aDI0TTYxIDE0aDEwdjdINjF6TTc0IDE2bDcgNnY5YTMgMyAwIDAgMCA1IDBWMTgiLz48cGF0aCBkPSJNOTYgMzBhMTUgMTUgMCAwIDEgMjggME0xMTAgMzBsOC0xMU05NCAzNGgzMiIvPjxwYXRoIGQ9Ik0xMCA4MmwzLTExcTItNCA2LTRoMTZxNCAwIDYgNGw1IDExdjhIMTB6TTEzIDgyaDMwIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSI5MSIgcj0iNCIvPjxjaXJjbGUgY3g9IjM4IiBjeT0iOTEiIHI9IjQiLz48cGF0aCBkPSJNNjIgNzRoMThsMTAtNyAzIDQtOSAxN0g2MnpNNjcgNzR2LTZoOXY2TTk0IDc4cS01IDcgMCA4dDAtOCIvPjxwYXRoIGQ9Ik0xMDQgNjJhOSA5IDAgMCAwIDkgMTNsMTIgMTcgNi00LTEyLTE3YTkgOSAwIDAgMC05LTEzbDUgOC02IDR6Ii8+PHBhdGggZD0iTTE0IDExNmgzMHYxOEgxNHpNMTkgMTE2di01aDZ2NU0zMyAxMTZ2LTVoNnY1TTE5IDEyNWg3TTMzIDEyNWg3TTM2IDEyMnY3Ii8+PGNpcmNsZSBjeD0iNzgiIGN5PSIxMjIiIHI9IjE0Ii8+PGNpcmNsZSBjeD0iNzgiIGN5PSIxMjIiIHI9IjciLz48cGF0aCBkPSJNMTA2IDExMGgxNmw1IDE0LTEzIDE0LTEzLTE0eiIvPjwvc3ZnPg==);opacity:.11;pointer-events:none}
+.box{border:1px solid var(--line);border-radius:22px}
+input,textarea,button{border-radius:16px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:46px;text-align:left}
+h1{display:flex;align-items:center;gap:10px}h1::before{content:"";width:8px;height:28px;border-radius:4px;background:linear-gradient(var(--ac),var(--wn),var(--blue))}
+nav{left:10px;right:10px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 14px));padding:4px;border:1px solid var(--line);border-radius:26px;max-width:500px;margin:auto}
 </style></head><body>
 <h1 id="title"></h1><main id="m"></main><nav id="nav"></nav>
 <script>
@@ -68,7 +74,7 @@ Home(){const km=String(Math.round(S.tot)).padStart(6,"0"),f=byDate(S.fuel)[0];
 Carburante(){return`<div class="box">${inp("fd","Data",iso(),"date")}<div class="row">${inp("fe","GPL €","","text","decimal")}${inp("fb","Benzina €","","text","decimal")}</div>${inp("fk","Km parziali","","text","decimal")}<div class="row">${inp("fpg","GPL €/litro","","text","decimal")}${inp("fpb","Benzina €/litro","","text","decimal")}</div><label class="row"><span>Pieno di chiusura del mese</span><input type="checkbox" id="fc"></label><button id="fadd">Salva pieno</button></div><h2>Riepilogo del mese</h2>${months()}<div class="box">${prices()}</div><h2>Pieni</h2>`+byDate(S.fuel).map(([f,i])=>`<div class="box"><div class="row"><b>${it(f.d)}</b><b>${fmt(f.km,1)} km</b></div><div class="row"><small>GPL ${fmt(f.e)} €, benzina ${fmt(f.b)} €${f.end?", chiusura mese":""}</small>${del("fuel",i)}</div></div>`).join("")},
 Controlli(){return`<div class="box"><small>Pressione a freddo</small><div class="row"><b>Davanti 2,2 bar</b><b>Dietro 2,1 bar</b></div></div>${inp("cn","Nota facoltativa per il prossimo “Fatto”")}`+Object.keys(CHECK).map(k=>{const[c,s]=checkState(k);return card(c,CHECK[k],s,`<button class="alt" data-ok="${k}">Fatto</button>`)}).join("")+"<h2>Storico</h2>"+byDate(S.checks).map(([c,i])=>`<div class="row"><small>${it(c.d)} ${CHECK[c.k]}${c.n?": "+esc(c.n):""}</small>${del("checks",i)}</div>`).join("")},
 Scadenze(){return Object.keys(DUE).map(k=>{const[c,s]=dueState(k);return`<div class="box st" style="--c:var(${c})"><b>${DUE[k]}</b><br><small>${s}</small><input type="date" data-due="${k}" aria-label="Scadenza ${DUE[k]}" value="${S.due[k]||""}"></div>`}).join("")+`<h2>Registro interventi</h2><div class="box">${inp("ld","Data",iso(),"date")}${inp("ln","Cosa hai fatto (revisione, tagliando…)")}${inp("lk","Km totali",S.tot||"","text","numeric")}${inp("le","Spesa €","","text","decimal")}<button id="ladd">Salva intervento</button></div>`+byDate(S.log).map(([l,i])=>`<div class="box"><div class="row"><b>${esc(l.n)}</b><b>${fmt(l.e)} €</b></div><div class="row"><small>${it(l.d)}, ${fmt(l.km,0)} km</small>${del("log",i)}</div></div>`).join("")},
-Auto(){return`<div class="box"><b>Dacia Sandero Stepway, seconda serie</b><br><small>2019, benzina aspirato 75 CV, impianto GPL OMVL (serbatoio 40 litri)</small></div><div class="box">${Object.keys(INFO).map(k=>`<label><small>${INFO[k]}</small><input data-info="${k}" type="${k==="imm"?"date":"text"}" value="${esc(S.info[k])}"></label>`).join("")}</div><h2>Backup privato</h2><div class="box">${inp("tok","Token GitHub","","password")}<button id="link">Collega</button><div class="row"><button class="alt" id="rest">Ripristina dal cloud</button></div><small>${G.ok?"Backup attivo. Ultimo: "+(G.when||"in attesa"):"Backup non attivo"}</small></div>`}};
+Auto(){return`<div class="box"><b>Dacia Sandero Stepway, seconda serie</b><br><small>2019, benzina aspirato 75 CV, impianto GPL OMVL (serbatoio 40 litri)</small></div><div class="box">${Object.keys(INFO).map(k=>`<label><small>${INFO[k]}</small><input data-info="${k}" type="${k==="imm"?"date":"text"}" value="${esc(S.info[k])}"></label>`).join("")}</div><h2>Backup privato</h2><div class="box">${inp("tok","Token GitHub","","password")}<button id="link">Collega</button><div class="row"><button class="alt" id="rest">Ripristina dal cloud</button></div><small id="bk">${G.ok?"Backup attivo. Ultimo: "+(G.when||"in attesa"):"Backup non attivo"}</small></div>`}};
 function draw(){$("title").textContent=tab==="Home"?"La mia Sandero":tab;$("m").innerHTML=(msg?`<p role="status" class="box">${esc(msg)}</p>`:"")+V[tab]();
  $("nav").innerHTML=TABS.map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':""}>${t}</button>`).join("")}
 function store(){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem("auto-gh",JSON.stringify(G))}catch(e){msg="Salvataggio non riuscito"}}
@@ -77,7 +83,7 @@ const URLB="https://api.github.com/repos/fabiodimarzo2003-arch/auto-backup/conte
 async function api(o){const r=await fetch(URLB,{cache:"no-store",...o,headers:{Authorization:"Bearer "+G.t,Accept:"application/vnd.github+json"}});if(!r.ok&&!(r.status===404&&!o))throw r.status;return r.status===404?null:r.json()}
 let busy=false;
 async function cloud(){if(!G.ok||busy)return;const b=JSON.stringify(S);if(b===G.last)return;busy=true;
- try{const old=await api();await api({method:"PUT",body:JSON.stringify({message:"backup",content:btoa(unescape(encodeURIComponent(b))),sha:old?old.sha:undefined})});G.last=b;G.when=new Date().toLocaleString("it-IT");store();busy=false;cloud()}
+ try{const old=await api();await api({method:"PUT",body:JSON.stringify({message:"backup",content:btoa(unescape(encodeURIComponent(b))),sha:old?old.sha:undefined})});G.last=b;G.when=new Date().toLocaleString("it-IT");store();busy=false;if($("bk"))$("bk").textContent="Backup attivo. Ultimo: "+G.when;cloud()}
  catch(e){busy=false;msg="Backup non riuscito ("+e+")";draw()}}
 document.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;msg="";
  if(d.tab){tab=d.tab;scrollTo(0,0);draw()}
