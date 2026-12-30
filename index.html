@@ -1,0 +1,99 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Auto"><link rel="apple-touch-icon" href="icon.png"><title>Auto</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1822;--box:#192938;--line:#2e465c;--tx:#f2f6f8;--mut:#9db0c0;--ac:#ff9e3d;--ok:#5fd39a;--wn:#ffd25e;--no:#ff6b6b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px -apple-system,sans-serif;max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+h1{font:700 30px "Avenir Next Condensed",sans-serif;margin-bottom:14px}
+h2{font-size:17px;margin:22px 0 8px}
+.box{background:var(--box);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
+.st{border-left:6px solid var(--c)}
+small{color:var(--mut)}
+input,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;min-width:0}
+input,textarea{margin:5px 0}
+input[type=checkbox]{width:22px;height:22px}
+button{background:var(--ac);color:#1c0f00;border:0;font-weight:700}
+button.alt{background:none;color:var(--tx);border:1px solid var(--line);width:auto;padding:7px 12px;font-weight:400}
+.odo{display:flex;justify-content:center;gap:4px;margin:8px 0;font:700 40px "Avenir Next Condensed",sans-serif}
+.odo span{background:linear-gradient(#000,#26333f 50%,#000);border-radius:6px;padding:4px 9px}
+.odo span:last-child{background:var(--ac);color:#1c0f00}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--box);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{background:none;color:var(--mut);font-size:12px;padding:8px 0;font-weight:400}
+nav button[aria-current=page]{color:var(--ac);font-weight:700}
+</style></head><body>
+<h1 id="title"></h1><main id="m"></main><nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id),K="auto-v1",TABS=["Home","Carburante","Controlli","Scadenze","Auto"];
+const CHECK={olio:"Olio motore",acqua:"Acqua radiatore",gomme:"Pressione gomme",lavavetri:"Liquido lavavetri",luci:"Luci e frecce"};
+const DUE={rev:"Revisione",tag:"Tagliando",ass:"Assicurazione",bollo:"Bollo",gpl:"Bombola GPL"};
+const INFO={targa:"Targa",telaio:"Telaio",imm:"Data di immatricolazione",polizza:"Compagnia e numero polizza",soccorso:"Numero soccorso stradale",officina:"Officina di fiducia",gomme:"Misura gomme",olio:"Tipo di olio",note:"Note"};
+const g=(d,e,km)=>({d,e,b:0,km});
+let S={fuel:[g("2026-12-01",0,0),g("2026-12-09",17.91,266),g("2026-12-16",17.01,515.5),g("2026-12-22",17.67,795.1),{d:"2026-12-30",e:16.39,b:21.36,km:1055.9,end:true,pg:0.8,pb:1.86}],
+checks:[{k:"olio",d:"2026-12-04",n:"Riempito a tacca max"},{k:"acqua",d:"2026-12-04",n:"Riempita a tacca max"},{k:"gomme",d:"2026-12-28",n:"Gonfiate tutte"}],
+due:{},log:[],info:{},tot:0,reset:"2026-12"};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
+let G={};try{G=JSON.parse(localStorage.getItem("auto-gh"))||{}}catch(e){}
+let tab="Home",msg="";
+const iso=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const it=s=>s.split("-").reverse().join("/");
+const num=s=>Math.max(0,parseFloat(String(s).replace(",","."))||0);
+const fmt=(n,d=2)=>n.toLocaleString("it-IT",{maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const last=k=>S.checks.filter(c=>c.k===k).sort((a,b)=>b.d.localeCompare(a.d))[0];
+function checkState(k){const l=last(k);if(!l)return["--no","Mai registrato"];const t="Ultimo: "+it(l.d)+(l.n?", "+l.n:"");
+ return[l.d.slice(0,7)===iso().slice(0,7)?"--ok":days(l.d,iso())>35?"--no":"--wn",t]}
+function dueState(k){const d=S.due[k];if(!d)return["--line","Data da inserire"];const n=days(iso(),d);
+ return[n<0?"--no":n<=30?"--wn":"--ok",it(d)+(n<0?", scaduta da "+-n+" giorni":", tra "+n+" giorni")]}
+const card=(c,t,s,x="")=>`<div class="box st" style="--c:var(${c})"><div class="row"><div><b>${t}</b><br><small>${esc(s)}</small></div>${x}</div></div>`;
+const inp=(id,label,v="",type="text",mode="")=>`<label><small>${label}</small><input id="${id}" type="${type}" inputmode="${mode}" value="${esc(v)}"></label>`;
+const del=(list,i)=>`<button class="alt" data-del="${list}:${i}">Elimina</button>`;
+const byDate=list=>list.map((x,i)=>[x,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d));
+function months(){const out={};S.fuel.forEach(f=>(out[f.d.slice(0,7)]=out[f.d.slice(0,7)]||[]).push(f));
+ const sum=a=>{const e=a.reduce((s,f)=>s+f.e,0),b=a.reduce((s,f)=>s+f.b,0),km=Math.max(...a.map(f=>f.km)),end=a.some(f=>f.end&&f.km);return{e,b,t:e+b,km,end,c:end?(e+b)/km*100:0}};
+ return Object.keys(out).sort().reverse().map((m,i,all)=>{const x=sum(out[m]),p=all[i+1]&&sum(out[all[i+1]]),r=(l,v)=>`<div class="row"><span>${l}</span><b>${v}</b></div>`;
+ let h=r(m.split("-").reverse().join("/"),fmt(x.t)+" €")+r("GPL",fmt(x.e)+" €")+r("Benzina",fmt(x.b)+" €")+r("Km percorsi",fmt(x.km,1));
+ h+=x.end?r("Spesa ogni 100 km",fmt(x.c)+" €"):"<small>Il consumo compare dopo il pieno di chiusura.</small>";
+ if(x.end&&p&&p.end)h+=`<small>${fmt(Math.abs(x.c-p.c))} € ogni 100 km ${x.c>p.c?"in più":"in meno"} del mese prima</small>`;
+ return`<div class="box">${h}</div>`}).join("")}
+function prices(){return["pg","pb"].map((k,i)=>{const f=byDate(S.fuel).find(([f])=>f[k]);return f?`<div class="row"><span>${i?"Benzina":"GPL"} al litro</span><b>${fmt(f[0][k],3)} €</b></div><small>Rilevato il ${it(f[0].d)}</small>`:""}).join("")}
+const V={
+Home(){const km=String(Math.round(S.tot)).padStart(6,"0"),f=byDate(S.fuel)[0];
+ let todo=S.reset!==iso().slice(0,7)?card("--wn","Azzera il contachilometri parziale","Prima registra il pieno di chiusura del mese",'<button class="alt" id="reset">Fatto</button>'):"";
+ for(const k in CHECK){const[c,s]=checkState(k);if(c!=="--ok")todo+=card(c,CHECK[k],s,`<button class="alt" data-ok="${k}">Fatto</button>`)}
+ for(const k in DUE){const[c,s]=dueState(k);if(c==="--no"||c==="--wn")todo+=card(c,DUE[k],s)}
+ return`<div class="box"><div class="odo">${[...km].map(d=>`<span>${d}</span>`).join("")}</div>${inp("tot","Chilometri totali del cruscotto",S.tot||"","text","numeric")}</div><h2>Da fare</h2>${todo||card("--ok","Tutto a posto","Niente in scadenza")}`+(f?`<h2>Ultimo pieno</h2><div class="box"><div class="row"><span>${it(f[0].d)}</span><b>${fmt(f[0].e+f[0].b)} €</b></div><small>Parziale: ${fmt(f[0].km,1)} km</small></div>`:"")},
+Carburante(){return`<div class="box">${inp("fd","Data",iso(),"date")}<div class="row">${inp("fe","GPL €","","text","decimal")}${inp("fb","Benzina €","","text","decimal")}</div>${inp("fk","Km parziali","","text","decimal")}<div class="row">${inp("fpg","GPL €/litro","","text","decimal")}${inp("fpb","Benzina €/litro","","text","decimal")}</div><label class="row"><span>Pieno di chiusura del mese</span><input type="checkbox" id="fc"></label><button id="fadd">Salva pieno</button></div><h2>Riepilogo del mese</h2>${months()}<div class="box">${prices()}</div><h2>Pieni</h2>`+byDate(S.fuel).map(([f,i])=>`<div class="box"><div class="row"><b>${it(f.d)}</b><b>${fmt(f.km,1)} km</b></div><div class="row"><small>GPL ${fmt(f.e)} €, benzina ${fmt(f.b)} €${f.end?", chiusura mese":""}</small>${del("fuel",i)}</div></div>`).join("")},
+Controlli(){return`<div class="box"><small>Pressione a freddo</small><div class="row"><b>Davanti 2,2 bar</b><b>Dietro 2,1 bar</b></div></div>${inp("cn","Nota facoltativa per il prossimo “Fatto”")}`+Object.keys(CHECK).map(k=>{const[c,s]=checkState(k);return card(c,CHECK[k],s,`<button class="alt" data-ok="${k}">Fatto</button>`)}).join("")+"<h2>Storico</h2>"+byDate(S.checks).map(([c,i])=>`<div class="row"><small>${it(c.d)} ${CHECK[c.k]}${c.n?": "+esc(c.n):""}</small>${del("checks",i)}</div>`).join("")},
+Scadenze(){return Object.keys(DUE).map(k=>{const[c,s]=dueState(k);return`<div class="box st" style="--c:var(${c})"><b>${DUE[k]}</b><br><small>${s}</small><input type="date" data-due="${k}" aria-label="Scadenza ${DUE[k]}" value="${S.due[k]||""}"></div>`}).join("")+`<h2>Registro interventi</h2><div class="box">${inp("ld","Data",iso(),"date")}${inp("ln","Cosa hai fatto (revisione, tagliando…)")}${inp("lk","Km totali",S.tot||"","text","numeric")}${inp("le","Spesa €","","text","decimal")}<button id="ladd">Salva intervento</button></div>`+byDate(S.log).map(([l,i])=>`<div class="box"><div class="row"><b>${esc(l.n)}</b><b>${fmt(l.e)} €</b></div><div class="row"><small>${it(l.d)}, ${fmt(l.km,0)} km</small>${del("log",i)}</div></div>`).join("")},
+Auto(){return`<div class="box"><b>Dacia Sandero Stepway, seconda serie</b><br><small>2019, benzina aspirato 75 CV, impianto GPL OMVL (serbatoio 40 litri)</small></div><div class="box">${Object.keys(INFO).map(k=>`<label><small>${INFO[k]}</small><input data-info="${k}" type="${k==="imm"?"date":"text"}" value="${esc(S.info[k])}"></label>`).join("")}</div><h2>Backup privato</h2><div class="box">${inp("tok","Token GitHub","","password")}<button id="link">Collega</button><div class="row"><button class="alt" id="rest">Ripristina dal cloud</button></div><small>${G.ok?"Backup attivo. Ultimo: "+(G.when||"in attesa"):"Backup non attivo"}</small></div>`}};
+function draw(){$("title").textContent=tab==="Home"?"La mia Sandero":tab;$("m").innerHTML=(msg?`<p role="status" class="box">${esc(msg)}</p>`:"")+V[tab]();
+ $("nav").innerHTML=TABS.map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':""}>${t}</button>`).join("")}
+function store(){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem("auto-gh",JSON.stringify(G))}catch(e){msg="Salvataggio non riuscito"}}
+function save(){store();draw();cloud()}
+const URLB="https://api.github.com/repos/fabiodimarzo2003-arch/auto-backup/contents/backup-auto.json";
+async function api(o){const r=await fetch(URLB,{cache:"no-store",...o,headers:{Authorization:"Bearer "+G.t,Accept:"application/vnd.github+json"}});if(!r.ok&&!(r.status===404&&!o))throw r.status;return r.status===404?null:r.json()}
+let busy=false;
+async function cloud(){if(!G.ok||busy)return;const b=JSON.stringify(S);if(b===G.last)return;busy=true;
+ try{const old=await api();await api({method:"PUT",body:JSON.stringify({message:"backup",content:btoa(unescape(encodeURIComponent(b))),sha:old?old.sha:undefined})});G.last=b;G.when=new Date().toLocaleString("it-IT");store();busy=false;cloud()}
+ catch(e){busy=false;msg="Backup non riuscito ("+e+")";draw()}}
+document.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;msg="";
+ if(d.tab){tab=d.tab;scrollTo(0,0);draw()}
+ else if(d.ok){S.checks.push({k:d.ok,d:iso(),n:$("cn")?.value.trim()||""});save()}
+ else if(d.del){if(b.textContent!=="Confermi?"){b.textContent="Confermi?";return}const[l,i]=d.del.split(":");S[l].splice(+i,1);save()}
+ else if(b.id==="reset"){S.reset=iso().slice(0,7);save()}
+ else if(b.id==="fadd"){const f={d:$("fd").value,e:num($("fe").value),b:num($("fb").value),km:num($("fk").value),end:$("fc").checked,pg:num($("fpg").value),pb:num($("fpb").value)};
+  if(!f.d||!(f.e+f.b)||!f.km){msg="Scrivi data, importo e km";draw();scrollTo(0,0);return}S.fuel.push(f);msg="Pieno salvato";save()}
+ else if(b.id==="ladd"){const l={d:$("ld").value,n:$("ln").value.trim(),km:num($("lk").value),e:num($("le").value)};if(!l.d||!l.n){msg="Scrivi data e intervento";draw();return}S.log.push(l);save()}
+ else if(b.id==="link"){G={t:$("tok").value.trim()};if(!G.t)return;
+  try{const old=await api();G.ok=!old;msg=old?"C’è già un backup: tocca Ripristina dal cloud":"Collegato";store();draw();cloud()}catch(x){G={};msg="Token o repository non validi ("+x+")";draw()}}
+ else if(b.id==="rest"){if(b.textContent!=="Confermi?"){b.textContent="Confermi?";return}
+  try{const old=await api();if(!old){msg="Nessun backup nel cloud";draw();return}S=JSON.parse(decodeURIComponent(escape(atob(old.content.replace(/\s/g,"")))));G.ok=true;msg="Dati ripristinati";save()}catch(x){msg="Ripristino non riuscito: collega prima il token";draw()}}};
+document.onchange=e=>{const t=e.target;if(t.id==="tot")S.tot=num(t.value);else if(t.dataset.due)S.due[t.dataset.due]=t.value;else if(t.dataset.info)S.info[t.dataset.info]=t.value;else return;
+ store();cloud();if(!t.dataset.info)draw()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="Home")draw();cloud()});
+addEventListener("online",cloud);draw();cloud();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
