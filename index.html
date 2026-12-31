@@ -40,17 +40,18 @@ nav{left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px
 .km b{display:block;font:700 46px "Avenir Next Condensed",sans-serif;line-height:1.05;font-variant-numeric:tabular-nums}
 .km b i{font:400 18px -apple-system,sans-serif;font-style:normal;color:var(--ac);margin-left:6px}
 button.tick{width:34px;height:34px;flex:none;padding:0;border-radius:10px;background:none;border:1.5px solid #444;color:transparent}
-button.tick.on{background:none;border-color:var(--ac);color:var(--ac)}
-button.tick svg{vertical-align:middle}
+button.tick.on{background:var(--ac);border-color:var(--ac);color:#000}
+button.tick{display:flex;align-items:center;justify-content:center;align-self:center}button.tick svg{display:block;transform:translateY(-1px)}
 .line{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .line:last-child{border:0}.line>div{flex:1}.line>i{width:6px;height:36px;border-radius:3px;background:var(--c)}
-.hist{background:#181818;border-color:#3d3d3d;padding:4px 14px;font-style:italic;font-family:Georgia,serif}
+.hist{background:#181818;border-color:#3d3d3d;padding:4px 14px;font-style:italic}
 .hist .line{justify-content:space-between}.hist span{color:var(--ac);white-space:nowrap}
 .hist button.alt{border:0;background:none;color:#999;font-style:normal;padding:4px 8px}
 .seg{display:flex;gap:8px;margin-bottom:10px}.seg button{background:var(--box);color:var(--tx);border:1px solid var(--line);padding:11px 4px;font-weight:400}
 .seg button.on{background:var(--ac);color:#241800;font-weight:700}
 input.big{font-size:38px;font-weight:700;text-align:center;border-color:var(--ac)}
 [hidden]{display:none!important}
+input[type=checkbox]{accent-color:var(--ac)}
 </style></head><body>
 <h1 id="title"></h1><main id="m"></main><nav id="nav"></nav>
 <script>
@@ -93,7 +94,7 @@ function months(){const out={};S.fuel.forEach(f=>(out[f.d.slice(0,7)]=out[f.d.sl
  return`<div class="box">${h}</div>`}).join("")}
 function prices(){return["pg","pb"].map((k,i)=>{const f=byDate(S.fuel).find(([f])=>f[k]);return f?`<div class="row"><span>${i?"Benzina":"GPL"} al litro</span><b>${fmt(f[0][k],3)} €</b></div><small>Rilevato il ${it(f[0].d)}</small>`:""}).join("")}
 function trip(){const t=S.trip,h=byDate(S.trips||[]);
- return`<h2>🧳 Viaggio</h2><div class="box"><label class="row"><b>Devi fare un lungo viaggio?</b><input type="checkbox" id="trip"${t?" checked":""}></label>${t?Object.keys(CHECK).map(k=>{const on=t.done.includes(k);return`<div class="row"><span>${ICON[k]} ${CHECK[k]}</span><button class="tick${on?" on":""}" data-trip="${k}" aria-label="${CHECK[k]} controllato per il viaggio">${TICK}</button></div>`}).join("")+inp("tstart","📅 Data di inizio",t.d||"","date")+inp("tend","🏁 Data di fine",t.end||"","date")+'<button id="tsave">Salva viaggio</button>':""}</div>`+(h.length?"<h2>🗺️ Storico viaggi</h2>"+h.map(([v,i])=>`<div class="box"><b>Dal ${it(v.d)} al ${it(v.end)}</b><br><small>${v.done.length?"Controllati: "+v.done.map(k=>CHECK[k]).join(", "):"Nessun controllo segnato"}</small><div class="row"><small>${v.done.length} su ${Object.keys(CHECK).length}</small>${del("trips",i)}</div></div>`).join(""):"")}
+ return`<h2>🧳 Viaggio</h2><div class="box"><label class="row"><b>Devi fare un viaggio?</b><input type="checkbox" id="trip"${t?" checked":""}></label>${t?inp("tstart","📅 Data di inizio",t.d||"","date")+inp("tend","🏁 Data di fine",t.end||"","date")+Object.keys(CHECK).map(k=>{const on=t.done.includes(k);return`<div class="row"><span>${ICON[k]} ${CHECK[k]}</span><button class="tick${on?" on":""}" data-trip="${k}" aria-label="${CHECK[k]} controllato per il viaggio">${TICK}</button></div>`}).join("")+'<button id="tsave">Salva viaggio</button>':""}</div>`+(h.length?"<h2>🗺️ Storico viaggi</h2>"+h.map(([v,i])=>`<div class="box"><b>Dal ${it(v.d)} al ${it(v.end)}</b><br><small>${v.done.length?"Controllati: "+v.done.map(k=>CHECK[k]).join(", "):"Nessun controllo segnato"}</small><div class="row"><small>${v.done.length} su ${Object.keys(CHECK).length}</small>${del("trips",i)}</div></div>`).join(""):"")}
 const TICK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const lastPrice=k=>{const f=byDate(S.fuel).find(([f])=>f[k]);return f?String(f[0][k]).replace(".",","):""};
 const hist=rows=>rows?`<h2>🗂️ Storico</h2><div class="box hist">${rows}</div>`:"";
@@ -104,7 +105,7 @@ Carburante(){const f=byDate(S.fuel)[0],big=(box,id,l)=>`<div class="box" id="${b
  big("bg","fe","Quanto hai speso di GPL").replace('id="bg"',`id="bg"${fm==="benz"?" hidden":""}`)+big("bb","fb","Quanto hai speso di benzina").replace('id="bb"',`id="bb"${fm==="gpl"?" hidden":""}`)+
  `<div class="box"><small>🛣️ Km parziali</small><input id="fk" inputmode="decimal" aria-label="Km parziali" style="font-size:28px;text-align:center">${f?`<small>Ultimo: ${fmt(f[0].km,1)} km</small>`:""}</div>
  <div class="box"><div class="row"><span>📅 <span id="dlab">Oggi</span></span><button class="alt" data-show="dbox">Cambia data</button></div><div id="dbox" hidden>${inp("fd","Data",iso(),"date")}</div>
- <div class="row"><small>Prezzo al litro dell’ultima volta</small><button class="alt" data-show="pbox">Modifica</button></div><div id="pbox" class="row" hidden>${inp("fpg","GPL €",lastPrice("pg"),"text","decimal")}${inp("fpb","Benzina €",lastPrice("pb"),"text","decimal")}</div></div><button id="fadd" style="padding:16px;font-size:19px">Salva pieno</button><h2>Riepilogo del mese</h2>${months()}<div class="box">${prices()}</div><h2>Pieni</h2>`+byDate(S.fuel).map(([f,i])=>`<div class="box"><div class="row"><b>${it(f.d)}</b><b>${fmt(f.km,1)} km</b></div><div class="row"><small>GPL ${fmt(f.e)} €, benzina ${fmt(f.b)} €</small>${del("fuel",i)}</div></div>`).join("")},
+ <small>Prezzo al litro</small><div class="row">${inp("fpg","GPL €",lastPrice("pg"),"text","decimal")}${inp("fpb","Benzina €",lastPrice("pb"),"text","decimal")}</div></div><button id="fadd" style="padding:16px;font-size:19px">Salva pieno</button><h2>Riepilogo del mese</h2>${months()}<div class="box">${prices()}</div><h2>Pieni</h2>`+byDate(S.fuel).map(([f,i])=>`<div class="box"><div class="row"><b>${it(f.d)}</b><b>${fmt(f.km,1)} km</b></div><div class="row"><small>GPL ${fmt(f.e)} €, benzina ${fmt(f.b)} €</small>${del("fuel",i)}</div></div>`).join("")},
 Controlli(){return`<div class="box" style="padding:4px 14px">${Object.keys(CHECK).map(k=>{const[c]=checkState(k),l=last(k);
  return`<div class="line" style="--c:var(${c})"><i></i><span style="font-size:24px">${ICON[k]}</span><div><b>${k==="battistrada"?"Battistrada":CHECK[k]}</b><br><small>${l?"Ultimo: "+it(l.d):"Da fare"}${k==="gomme"?"<br>A freddo: 2,2 / 2,1 bar":k==="battistrada"?" · min 1,6 mm":""}</small></div><button class="tick${fresh(k)?" on":""}" data-ok="${k}" aria-label="${CHECK[k]}">${TICK}</button></div>`}).join("")}</div>`+hist(byDate(S.checks).map(([c,i])=>`<div class="line"><div>${CHECK[c.k]}</div><span>${it(c.d)}</span><button class="alt" data-del="checks:${i}" aria-label="Elimina">×</button></div>`).join(""))+trip()},
 Scadenze(){return[...Object.keys(DUE),"altro"].map(k=>{const other=k==="altro",[c,st]=other?["--line","Lavori fuori programma"]:dueState(k),l=byDate(S.log).find(([x])=>x.k===k),name=other?"Altro intervento":DUE[k],done=l&&l[0].d.slice(0,7)===iso().slice(0,7);
