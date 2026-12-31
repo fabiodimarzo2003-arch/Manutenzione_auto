@@ -39,10 +39,22 @@ nav{left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px
 .km{display:flex;align-items:center;gap:14px;padding:2px 0 8px}.km svg{flex:none}
 .km b{display:block;font:700 46px "Avenir Next Condensed",sans-serif;line-height:1.05;font-variant-numeric:tabular-nums}
 .km b i{font:400 18px -apple-system,sans-serif;font-style:normal;color:var(--ac);margin-left:6px}
+button.tick{width:34px;height:34px;flex:none;padding:0;border-radius:10px;background:none;border:1.5px solid #444;color:transparent}
+button.tick.on{background:none;border-color:var(--ac);color:var(--ac)}
+button.tick svg{vertical-align:middle}
+.line{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}.line>div{flex:1}.line>i{width:6px;height:36px;border-radius:3px;background:var(--c)}
+.hist{background:#181818;border-color:#3d3d3d;padding:4px 14px;font-style:italic;font-family:Georgia,serif}
+.hist .line{justify-content:space-between}.hist span{color:var(--ac);white-space:nowrap}
+.hist button.alt{border:0;background:none;color:#999;font-style:normal;padding:4px 8px}
+.seg{display:flex;gap:8px;margin-bottom:10px}.seg button{background:var(--box);color:var(--tx);border:1px solid var(--line);padding:11px 4px;font-weight:400}
+.seg button.on{background:var(--ac);color:#241800;font-weight:700}
+input.big{font-size:38px;font-weight:700;text-align:center;border-color:var(--ac)}
+[hidden]{display:none!important}
 </style></head><body>
 <h1 id="title"></h1><main id="m"></main><nav id="nav"></nav>
 <script>
-const $=id=>document.getElementById(id),K="auto-v1",TABS=["Home","Carburante","Controlli","Scadenze","Auto"];
+const $=id=>document.getElementById(id),K="auto-v1",TABS=["Carburante","Controlli","Scadenze","Auto"];
 const ICON={Home:"🚗",Carburante:"⛽",Controlli:"🔧",Scadenze:"📅",Auto:"📋",olio:"🛢️",acqua:"💧",gomme:"🛞",lavavetri:"🧴",battistrada:"📏",luci:"💡"};
 Object.assign(ICON,{rev:"🔍",tag:"🧰",ass:"🛡️",bollo:"🧾",gpl:"⛽",altro:"🛠️"});
 const CHECK={olio:"Olio motore",acqua:"Acqua radiatore",gomme:"Pressione gomme",battistrada:"Battistrada (minimo 1,6 mm)",lavavetri:"Liquido lavavetri",luci:"Luci e frecce"};
@@ -54,7 +66,7 @@ checks:[{k:"olio",d:"2026-12-04",n:"Riempito a tacca max"},{k:"acqua",d:"2026-12
 due:{},log:[],info:{},tot:0,reset:"2026-12"};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 let G={};try{G=JSON.parse(localStorage.getItem("auto-gh"))||{}}catch(e){}
-let tab="Home",msg="";
+let tab="Carburante",fm="gpl",msg="";
 const iso=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const it=s=>s.split("-").reverse().join("/");
 const num=s=>Math.max(0,parseFloat(String(s).replace(",","."))||0);
@@ -81,21 +93,24 @@ function months(){const out={};S.fuel.forEach(f=>(out[f.d.slice(0,7)]=out[f.d.sl
  return`<div class="box">${h}</div>`}).join("")}
 function prices(){return["pg","pb"].map((k,i)=>{const f=byDate(S.fuel).find(([f])=>f[k]);return f?`<div class="row"><span>${i?"Benzina":"GPL"} al litro</span><b>${fmt(f[0][k],3)} €</b></div><small>Rilevato il ${it(f[0].d)}</small>`:""}).join("")}
 function trip(){const t=S.trip,h=byDate(S.trips||[]);
- return`<h2>🧳 Viaggio</h2><div class="box"><label class="row"><b>Devi fare un lungo viaggio?</b><input type="checkbox" id="trip"${t?" checked":""}></label>${t?Object.keys(CHECK).map(k=>{const on=t.done.includes(k);return`<div class="row"><span>${ICON[k]} ${CHECK[k]}</span><button class="tick${on?" on":""}" data-trip="${k}" aria-label="${CHECK[k]} controllato per il viaggio">✓</button></div>`}).join("")+inp("tstart","📅 Data di inizio",t.d||"","date")+inp("tend","🏁 Data di fine",t.end||"","date")+'<button id="tsave">Salva viaggio</button>':""}</div>`+(h.length?"<h2>🗺️ Storico viaggi</h2>"+h.map(([v,i])=>`<div class="box"><b>Dal ${it(v.d)} al ${it(v.end)}</b><br><small>${v.done.length?"Controllati: "+v.done.map(k=>CHECK[k]).join(", "):"Nessun controllo segnato"}</small><div class="row"><small>${v.done.length} su ${Object.keys(CHECK).length}</small>${del("trips",i)}</div></div>`).join(""):"")}
+ return`<h2>🧳 Viaggio</h2><div class="box"><label class="row"><b>Devi fare un lungo viaggio?</b><input type="checkbox" id="trip"${t?" checked":""}></label>${t?Object.keys(CHECK).map(k=>{const on=t.done.includes(k);return`<div class="row"><span>${ICON[k]} ${CHECK[k]}</span><button class="tick${on?" on":""}" data-trip="${k}" aria-label="${CHECK[k]} controllato per il viaggio">${TICK}</button></div>`}).join("")+inp("tstart","📅 Data di inizio",t.d||"","date")+inp("tend","🏁 Data di fine",t.end||"","date")+'<button id="tsave">Salva viaggio</button>':""}</div>`+(h.length?"<h2>🗺️ Storico viaggi</h2>"+h.map(([v,i])=>`<div class="box"><b>Dal ${it(v.d)} al ${it(v.end)}</b><br><small>${v.done.length?"Controllati: "+v.done.map(k=>CHECK[k]).join(", "):"Nessun controllo segnato"}</small><div class="row"><small>${v.done.length} su ${Object.keys(CHECK).length}</small>${del("trips",i)}</div></div>`).join(""):"")}
+const TICK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const lastPrice=k=>{const f=byDate(S.fuel).find(([f])=>f[k]);return f?String(f[0][k]).replace(".",","):""};
+const hist=rows=>rows?`<h2>🗂️ Storico</h2><div class="box hist">${rows}</div>`:"";
 const V={
-Home(){const f=byDate(S.fuel)[0];
- let todo=S.reset!==iso().slice(0,7)?card("--wn","Azzera il contachilometri parziale","Nuovo mese: riparti da zero",'<button class="alt" id="reset">Fatto</button>'):"";
- for(const k in CHECK){const[c,s]=checkState(k);if(c!=="--ok")todo+=card(c,ICON[k]+" "+CHECK[k],s,`<button class="alt" data-ok="${k}">Fatto</button>`)}
- for(const k in DUE){const[c,s]=dueState(k);if(c==="--no"||c==="--wn")todo+=card(c,ICON[k]+" "+DUE[k],s)}
- return`<div class="box"><div class="km"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M13 51a27 27 0 1 1 38 0" stroke="#2b2b2b" stroke-width="6"/><path d="M13 51a27 27 0 0 1 32-42" stroke="#e0a52b" stroke-width="6"/><path d="M32 32l11-11" stroke="#fff" stroke-width="4"/><circle cx="32" cy="32" r="5" fill="#fff"/></svg><div><small>Chilometraggio totale</small><b>${fmt(Math.round(S.tot),0)}<i>km</i></b></div></div>${inp("tot","Aggiorna dal cruscotto",S.tot||"","text","numeric")}</div><h2>Da fare</h2>${todo||card("--ok","Tutto a posto","Niente in scadenza")}`+(f?`<h2>Ultimo pieno</h2><div class="box"><div class="row"><b>${f[0].e&&f[0].b?"⛽ GPL e benzina":f[0].b?"🛢️ Solo benzina":"⛽ Solo GPL"}</b><b>${fmt(f[0].e+f[0].b)} €</b></div>${f[0].e&&f[0].b?`<div class="row"><span>GPL ${fmt(f[0].e)} €</span><span>Benzina ${fmt(f[0].b)} €</span></div>`:""}<small>${it(f[0].d)}, parziale ${fmt(f[0].km,1)} km</small></div>`:"")},
-Carburante(){const two=(t,a,b)=>`<h3>${t}</h3><div class="row">${inp(a,"Speso €","","text","decimal")}${inp(b,"Prezzo al litro €","","text","decimal")}</div>`;
- return`<div class="box">${inp("fd","📅 Data",iso(),"date")}${two("⛽ GPL","fe","fpg")}${two("🛢️ Benzina","fb","fpb")}<h3>🛣️ Chilometri</h3>${inp("fk","Km parziali","","text","decimal")}<button id="fadd">Salva pieno</button></div><h2>Riepilogo del mese</h2>${months()}<div class="box">${prices()}</div><h2>Pieni</h2>`+byDate(S.fuel).map(([f,i])=>`<div class="box"><div class="row"><b>${it(f.d)}</b><b>${fmt(f.km,1)} km</b></div><div class="row"><small>GPL ${fmt(f.e)} €, benzina ${fmt(f.b)} €</small>${del("fuel",i)}</div></div>`).join("")},
-Controlli(){return Object.keys(CHECK).map(k=>{const[c,s]=checkState(k),l=last(k),done=fresh(k);
- return`<div class="box st" style="--c:var(${c})"><div class="row"><div><b>${ICON[k]} ${CHECK[k]}</b><br><small>${esc(s)}</small></div><button class="tick${done?" on":""}" data-ok="${k}" aria-label="Segna ${CHECK[k]} come fatto oggi">✓</button></div>${k==="gomme"?'<div class="tile"><small>Pressione a freddo</small><b>2,2 davanti, 2,1 dietro (bar)</b></div>':""}<input id="cn-${k}" placeholder="Nota (facoltativa), poi tocca ✓" aria-label="Nota ${CHECK[k]}">${l?del("checks",S.checks.indexOf(l)):""}</div>`}).join("")+"<h2>🗂️ Storico</h2>"+byDate(S.checks).map(([c,i])=>`<div class="row"><small>${it(c.d)} ${CHECK[c.k]}${c.n?": "+esc(c.n):""}</small>${del("checks",i)}</div>`).join("")+trip()},
+Carburante(){const f=byDate(S.fuel)[0],big=(box,id,l)=>`<div class="box" id="${box}"><small>${l}</small><input class="big" id="${id}" inputmode="decimal" placeholder="0,00 €"></div>`;
+ return(S.reset!==iso().slice(0,7)?card("--wn","Azzera il parziale","Nuovo mese: riparti da zero",'<button class="alt" id="reset">Fatto</button>'):"")+
+ `<div class="seg">${[["gpl","⛽ GPL"],["benz","🛢️ Benzina"],["both","Entrambi"]].map(([k,l])=>`<button data-fm="${k}"${fm===k?' class="on" aria-pressed="true"':""}>${l}</button>`).join("")}</div>`+
+ big("bg","fe","Quanto hai speso di GPL").replace('id="bg"',`id="bg"${fm==="benz"?" hidden":""}`)+big("bb","fb","Quanto hai speso di benzina").replace('id="bb"',`id="bb"${fm==="gpl"?" hidden":""}`)+
+ `<div class="box"><small>🛣️ Km parziali</small><input id="fk" inputmode="decimal" aria-label="Km parziali" style="font-size:28px;text-align:center">${f?`<small>Ultimo: ${fmt(f[0].km,1)} km</small>`:""}</div>
+ <div class="box"><div class="row"><span>📅 <span id="dlab">Oggi</span></span><button class="alt" data-show="dbox">Cambia data</button></div><div id="dbox" hidden>${inp("fd","Data",iso(),"date")}</div>
+ <div class="row"><small>Prezzo al litro dell’ultima volta</small><button class="alt" data-show="pbox">Modifica</button></div><div id="pbox" class="row" hidden>${inp("fpg","GPL €",lastPrice("pg"),"text","decimal")}${inp("fpb","Benzina €",lastPrice("pb"),"text","decimal")}</div></div><button id="fadd" style="padding:16px;font-size:19px">Salva pieno</button><h2>Riepilogo del mese</h2>${months()}<div class="box">${prices()}</div><h2>Pieni</h2>`+byDate(S.fuel).map(([f,i])=>`<div class="box"><div class="row"><b>${it(f.d)}</b><b>${fmt(f.km,1)} km</b></div><div class="row"><small>GPL ${fmt(f.e)} €, benzina ${fmt(f.b)} €</small>${del("fuel",i)}</div></div>`).join("")},
+Controlli(){return`<div class="box" style="padding:4px 14px">${Object.keys(CHECK).map(k=>{const[c]=checkState(k),l=last(k);
+ return`<div class="line" style="--c:var(${c})"><i></i><span style="font-size:24px">${ICON[k]}</span><div><b>${k==="battistrada"?"Battistrada":CHECK[k]}</b><br><small>${l?"Ultimo: "+it(l.d):"Da fare"}${k==="gomme"?"<br>A freddo: 2,2 / 2,1 bar":k==="battistrada"?" · min 1,6 mm":""}</small></div><button class="tick${fresh(k)?" on":""}" data-ok="${k}" aria-label="${CHECK[k]}">${TICK}</button></div>`}).join("")}</div>`+hist(byDate(S.checks).map(([c,i])=>`<div class="line"><div>${CHECK[c.k]}</div><span>${it(c.d)}</span><button class="alt" data-del="checks:${i}" aria-label="Elimina">×</button></div>`).join(""))+trip()},
 Scadenze(){return[...Object.keys(DUE),"altro"].map(k=>{const other=k==="altro",[c,st]=other?["--line","Lavori fuori programma"]:dueState(k),l=byDate(S.log).find(([x])=>x.k===k),name=other?"Altro intervento":DUE[k],done=l&&l[0].d.slice(0,7)===iso().slice(0,7);
- return`<div class="box st" style="--c:var(${c})"><div class="row"><div><b>${ICON[k]} ${name}</b><br><small>${st}</small></div><button class="tick${done?" on":""}" data-done="${k}" aria-label="Segna ${name} come fatto oggi">✓</button></div>${other?"":inp("due-"+k,"📅 Prossima scadenza",S.due[k]||"","date").replace("<input ",`<input data-due="${k}" `)}<input id="dn-${k}" placeholder="${other?"Cosa hai fatto":"Nota (facoltativa)"}" aria-label="Nota ${name}"><input id="de-${k}" placeholder="Spesa € (facoltativa)" aria-label="Spesa ${name}" inputmode="decimal">${l?del("log",l[1]):""}</div>`}).join("")+"<h2>🗂️ Storico</h2>"+byDate(S.log).map(([l,i])=>`<div class="box"><div class="row"><b>${esc(l.n)}</b><b>${fmt(l.e)} €</b></div><div class="row"><small>${it(l.d)}${l.km?", "+fmt(l.km,0)+" km":""}</small>${del("log",i)}</div></div>`).join("")},
-Auto(){return`<div class="box"><b>Dacia Sandero Stepway, seconda serie</b><br><small>2019, benzina aspirato 75 CV, impianto GPL OMVL (serbatoio 40 litri)</small></div><div class="box">${Object.keys(INFO).map(k=>`<label><small>${INFO[k]}</small><input data-info="${k}" type="${k==="imm"?"date":"text"}" value="${esc(S.info[k])}"></label>`).join("")}</div><h2>Backup privato</h2><div class="box">${inp("tok","Token GitHub","","password")}<button id="link">Collega</button><div class="row"><button class="alt" id="rest">Ripristina dal cloud</button></div><small id="bk">${G.ok?"Backup attivo. Ultimo: "+(G.when||"in attesa"):"Backup non attivo"}</small></div>`}};
-function draw(){$("title").textContent=ICON[tab]+" "+tab==="Home"?"La mia Sandero":tab;$("m").innerHTML=(msg?`<p role="status" class="box">${esc(msg)}</p>`:"")+V[tab]();
+ return`<div class="box st" style="--c:var(${c})"><div class="row"><div><b>${ICON[k]} ${name}</b><br><small>${st}</small></div><button class="tick${done?" on":""}" data-done="${k}" aria-label="Segna ${name} come fatto oggi">${TICK}</button></div>${other?"":inp("due-"+k,"📅 Prossima scadenza",S.due[k]||"","date").replace("<input ",`<input data-due="${k}" `)}<input id="dn-${k}" placeholder="${other?"Cosa hai fatto":"Nota (facoltativa)"}" aria-label="Nota ${name}"><input id="de-${k}" placeholder="Spesa € (facoltativa)" aria-label="Spesa ${name}" inputmode="decimal">${l?del("log",l[1]):""}</div>`}).join("")+hist(byDate(S.log).map(([l,i])=>`<div class="line"><div>${esc(l.n)}${l.e?", "+fmt(l.e)+" €":""}</div><span>${it(l.d)}</span><button class="alt" data-del="log:${i}" aria-label="Elimina">×</button></div>`).join(""))},
+Auto(){return`<div class="box"><div class="km"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M13 51a27 27 0 1 1 38 0" stroke="#2b2b2b" stroke-width="6"/><path d="M13 51a27 27 0 0 1 32-42" stroke="#e0a52b" stroke-width="6"/><path d="M32 32l11-11" stroke="#fff" stroke-width="4"/><circle cx="32" cy="32" r="5" fill="#fff"/></svg><div><small>Chilometraggio totale</small><b>${fmt(Math.round(S.tot),0)}<i>km</i></b></div></div>${inp("tot","Aggiorna dal cruscotto",S.tot||"","text","numeric")}</div><div class="box"><b>Dacia Sandero Stepway, seconda serie</b><br><small>2019, benzina aspirato 75 CV, impianto GPL OMVL (serbatoio 40 litri)</small></div><div class="box">${Object.keys(INFO).map(k=>`<label><small>${INFO[k]}</small><input data-info="${k}" type="${k==="imm"?"date":"text"}" value="${esc(S.info[k])}"></label>`).join("")}</div><h2>Backup privato</h2><div class="box">${inp("tok","Token GitHub","","password")}<button id="link">Collega</button><div class="row"><button class="alt" id="rest">Ripristina dal cloud</button></div><small id="bk">${G.ok?"Backup attivo. Ultimo: "+(G.when||"in attesa"):"Backup non attivo"}</small></div>`}};
+function draw(){$("title").textContent=ICON[tab]+" "+tab;$("m").innerHTML=(msg?`<p role="status" class="box">${esc(msg)}</p>`:"")+V[tab]();
  $("nav").innerHTML=TABS.map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':""}><span aria-hidden="true">${ICON[t]}</span>${t}</button>`).join("")}
 function store(){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem("auto-gh",JSON.stringify(G))}catch(e){msg="Salvataggio non riuscito"}}
 function save(){store();draw();cloud()}
@@ -107,10 +122,12 @@ async function cloud(){if(!G.ok||busy)return;const b=JSON.stringify(S);if(b===G.
  catch(e){busy=false;msg="Backup non riuscito ("+e+")";draw()}}
 document.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;msg="";
  if(d.tab){tab=d.tab;scrollTo(0,0);draw()}
- else if(d.ok){const n=$("cn-"+d.ok)?.value?.trim()||"",old=S.checks.find(c=>c.k===d.ok&&c.d===iso());if(old){if(n)old.n=n}else S.checks.push({k:d.ok,d:iso(),n});save()}
+ else if(d.ok){const n=S.checks.findIndex(c=>c.k===d.ok&&c.d===iso());if(n<0)S.checks.push({k:d.ok,d:iso(),n:""});else S.checks.splice(n,1);save()}
+ else if(d.fm){fm=d.fm;$("bg").hidden=fm==="benz";$("bb").hidden=fm==="gpl";document.querySelectorAll("[data-fm]").forEach(x=>x.className=x.dataset.fm===fm?"on":"")}
+ else if(d.show){$(d.show).hidden=!$(d.show).hidden}
  else if(d.del){if(b.textContent!=="Confermi?"){b.textContent="Confermi?";return}const[l,i]=d.del.split(":");S[l].splice(+i,1);save()}
  else if(b.id==="reset"){S.reset=iso().slice(0,7);save()}
- else if(b.id==="fadd"){const f={d:$("fd").value,e:num($("fe").value),b:num($("fb").value),km:num($("fk").value),pg:num($("fpg").value),pb:num($("fpb").value)};
+ else if(b.id==="fadd"){const e2=fm==="benz"?0:num($("fe").value),b2=fm==="gpl"?0:num($("fb").value),f={d:$("fd").value,e:e2,b:b2,km:num($("fk").value),pg:e2?num($("fpg").value):0,pb:b2?num($("fpb").value):0};
   if(!f.d||!(f.e+f.b)||!f.km){msg="Scrivi data, importo e km";draw();scrollTo(0,0);return}S.fuel.push(f);msg="Pieno salvato";save()}
  else if(d.trip){const k=d.trip,t=S.trip;t.done=t.done.includes(k)?t.done.filter(x=>x!==k):[...t.done,k];save()}
  else if(b.id==="tsave"){const t=S.trip;if(!t.d||!t.end||t.end<t.d){msg="Controlla le date di inizio e fine";draw();scrollTo(0,0);return}(S.trips=S.trips||[]).push(t);S.trip=null;msg="Viaggio salvato nello storico viaggi";save()}
@@ -120,9 +137,9 @@ document.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const
   try{const old=await api();G.ok=!old;msg=old?"C’è già un backup: tocca Ripristina dal cloud":"Collegato";store();draw();cloud()}catch(x){G={};msg="Token o repository non validi ("+x+")";draw()}}
  else if(b.id==="rest"){if(b.textContent!=="Confermi?"){b.textContent="Confermi?";return}
   try{const old=await api();if(!old){msg="Nessun backup nel cloud";draw();return}S=JSON.parse(decodeURIComponent(escape(atob(old.content.replace(/\s/g,"")))));G.ok=true;msg="Dati ripristinati";save()}catch(x){msg="Ripristino non riuscito: collega prima il token";draw()}}};
-document.onchange=e=>{const t=e.target;if(t.id==="trip"){S.trip=t.checked?{done:[]}:null}else if(t.id==="tstart")S.trip.d=t.value;else if(t.id==="tend")S.trip.end=t.value;else if(t.id==="tot")S.tot=num(t.value);else if(t.dataset.due)S.due[t.dataset.due]=t.value;else if(t.dataset.info)S.info[t.dataset.info]=t.value;else return;
+document.onchange=e=>{const t=e.target;if(t.id==="fd"){$("dlab").textContent=t.value===iso()?"Oggi":it(t.value);return}if(t.id==="trip"){S.trip=t.checked?{done:[]}:null}else if(t.id==="tstart")S.trip.d=t.value;else if(t.id==="tend")S.trip.end=t.value;else if(t.id==="tot")S.tot=num(t.value);else if(t.dataset.due)S.due[t.dataset.due]=t.value;else if(t.dataset.info)S.info[t.dataset.info]=t.value;else return;
  store();cloud();if(!t.dataset.info&&t.id!=="tstart"&&t.id!=="tend")draw()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="Home")draw();cloud()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="Controlli")draw();cloud()});
 addEventListener("online",cloud);draw();cloud();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
